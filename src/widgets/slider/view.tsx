@@ -1,6 +1,6 @@
 import { useContext } from 'react'
 import classNames from 'classnames'
-import { Navigation, Pagination } from 'swiper'
+import { Navigation, Pagination } from 'swiper/modules'
 import { Swiper, SwiperSlide } from 'swiper/react'
 
 import { EventsContext } from '@/app/providers/eventProvider'
@@ -24,15 +24,14 @@ export const Slider = () => {
         modules={[Navigation, Pagination]}
         navigation={{
           nextEl: `.${styles.next}`,
-          prevEl: `.${styles.prew}`
+          prevEl: `.${styles.prew}`,
         }}
         breakpoints={{
           1070: {
             slidesPerView: 3,
-            spaceBetween: 40
-          }
-        }}
-        >
+            spaceBetween: 40,
+          },
+        }}>
         {slides.map((item, idx) => {
           return (
             <SwiperSlide key={idx} className={styles.mySlide}>
