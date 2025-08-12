@@ -1,0 +1,124 @@
+import { createContext, ReactNode, useEffect, useState } from 'react'
+
+import { useDeg, useEvents } from '@/shared/hooks'
+import { events } from '@/shared/static'
+
+interface EventProviderProps {
+  children: ReactNode
+}
+
+interface EventProviderPayload {
+  type: string
+  isActive: boolean
+  list: {
+    year: number
+    event: string
+  }[]
+}
+
+interface EventContextPayload {
+  deg: number
+  minYear: number
+  maxYear: number
+  pastMin: number
+  pastMax: number
+  currentEventsCount: number
+  onSelectEvents: (t: number) => void
+  data: EventProviderPayload[]
+  setData: React.Dispatch<React.SetStateAction<EventProviderPayload[]>>
+  amount: number
+  changeAmount: () => void
+}
+
+export const EventsContext = createContext<EventContextPayload>({
+  deg: 0,
+  minYear: 0,
+  maxYear: 0,
+  pastMin: 0,
+  pastMax: 0,
+  currentEventsCount: 0,
+  data: events,
+  onSelectEvents: () => {},
+  setData: () => {},
+  amount: 6,
+  changeAmount: () => {}
+})
+
+export const EventsContextProvider = ({ children }: EventProviderProps) => {
+  const [currentEventsCount, setCurrentEventsCount] = useState(0)
+  const [minYear, maxYear, pastMin, pastMax] = useEvents(currentEventsCount)
+  const [data, setData] = useState(events)
+  const [amount, setAmount] = useState(6)
+  const [deg] = useDeg(currentEventsCount, amount)
+
+  const changeAmount = () => {
+    if (amount === 6) {
+      setAmount(2)
+    } else {
+      setAmount(prev => prev + 1)
+    }
+  }
+
+  const onSelectEvents = (index: number) => {
+    setCurrentEventsCount(index)
+
+    setData(
+      data.map((event, i) => {
+        if (event.isActive) {
+          event.isActive = false
+        }
+        if (i === index) {
+          event.isActive = true
+        }
+        return event
+      })
+    )
+  }
+
+  useEffect(() => {
+    setData(
+      events.map((item, i) => {
+        if (i === 0) {
+          item.isActive = true
+        }
+        return item
+      })
+    )
+  }, [])
+
+  useEffect(() => {
+    if (amount === 2) {
+      setCurrentEventsCount(0)
+      setData(
+      events.map((item, i) => {
+        if (i === 0) {
+          item.isActive = true
+        } else {
+          item.isActive = false
+        }
+        return item
+      })
+    )
+    }
+  }, [amount])
+
+  const contextData = {
+    deg,
+    minYear,
+    maxYear,
+    pastMax,
+    pastMin,
+    currentEventsCount,
+    data,
+    setData,
+    onSelectEvents,
+    amount,
+    changeAmount
+  }
+
+  return (
+    <EventsContext.Provider value={contextData}>
+      {children}
+    </EventsContext.Provider>
+  )
+}

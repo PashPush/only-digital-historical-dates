@@ -1,0 +1,1 @@
+export { PaginationYears } from './view'
